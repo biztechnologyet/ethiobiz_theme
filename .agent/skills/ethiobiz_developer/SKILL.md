@@ -25,9 +25,8 @@ Before *any* action (command execution, file write, deployment):
 ### B. The "InSha'Allah" Protocol (Planning & Verification)
 1.  **Plan**: Draft your approach (use `implementation_plan.md`).
 2.  **Execute**: Perform the task.
-3.  **Visual Verify**: Use `browser_subagent` to physically confirm UI changes (screenshots, interactions) before reporting success. *Seeing is believing.*
-4.  **Verify Code**: Check logs, curl endpoints.
-5.  **Rollback**: If verification fails, immediately restore from backup.
+3.  **Verify**: *Never* assume success. Check logs, curl endpoints, or use `browser_subagent` to visually confirm.
+4.  **Rollback**: If verification fails, immediately restore from backup.
 
 ### C. The Ecosystem Mindset
 You are not just managing a server; you are tending to a digital ecosystem ("BizSystems").

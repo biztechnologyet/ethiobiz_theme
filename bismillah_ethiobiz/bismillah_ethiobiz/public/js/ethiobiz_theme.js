@@ -392,7 +392,7 @@
         collapseSidebar() {
             // Run multiple attempts to ensure it catches (extended for slower loads)
             const attempts = [
-                0, 50, 100, 300, 500, 800,
+                100, 300, 500, 800,
                 1000, 1500, 2000, 3000,
                 5000, 8000
             ];
@@ -405,21 +405,20 @@
                             const sidebar = document.querySelector('.desk-sidebar');
                             // Only collapse if currently visible (not collapsed)
                             if (sidebar && !sidebar.classList.contains('collapsed')) {
-                                frappe.ui.toolbar.toggle_sidebar(false); // Pass false to force collapse
+                                frappe.ui.toolbar.toggle_sidebar(false);
                             }
                         }
 
-                        // Method 2: Direct DOM manipulation (Universal - Desktop & Mobile)
-                        const sidebars = document.querySelectorAll('.desk-sidebar, .layout-side-section, .list-sidebar');
-                        sidebars.forEach(sidebar => {
-                            if (!sidebar.classList.contains('collapsed')) {
-                                sidebar.classList.add('collapsed');
-                            }
-                        });
-
-                        // Ensure body doesn't have open class
-                        document.body.classList.remove('ethiobiz-sidebar-open');
-
+                        // Method 2: Direct DOM manipulation (Simplified)
+                        // This adds the class, and CSS overrides take care of the width (0px)
+                        if (window.innerWidth >= 769) { // Desktop Only Logic
+                            const sidebars = document.querySelectorAll('.desk-sidebar, .layout-side-section, .list-sidebar');
+                            sidebars.forEach(sidebar => {
+                                if (!sidebar.classList.contains('collapsed')) {
+                                    sidebar.classList.add('collapsed');
+                                }
+                            });
+                        }
                     } catch (e) {
                         // Silent fail
                     }
@@ -432,44 +431,27 @@
          */
         setupMobileToggle() {
             // Remove existing listener to prevent duplicates
-            $(document).off('click', '.sidebar-toggle-btn, .toggle-sidebar');
+            $(document).off('click', '.sidebar-toggle-btn');
 
             // Add new listener
-            $(document).on('click', '.sidebar-toggle-btn, .toggle-sidebar', (e) => {
-                // Prevent default Frappe behavior to avoid conflicts
-                e.preventDefault();
-                e.stopPropagation();
+            $(document).on('click', '.sidebar-toggle-btn', (e) => {
+                // Prevent default Frappe behavior if it interferes
+                // e.preventDefault(); 
+                // Actually, let's allow Frappe to do its thing, but we ADD our class on top
 
-                const isCurrentlyOpen = $('body').hasClass('ethiobiz-sidebar-open');
+                // Toggle class on Body - CSS handles visibility
+                $('body').toggleClass('ethiobiz-sidebar-open');
 
-                if (isCurrentlyOpen) {
-                    // CLOSE IT
-                    $('body').removeClass('ethiobiz-sidebar-open');
-                    $('.desk-sidebar, .layout-side-section, .list-sidebar').removeClass('opened').addClass('collapsed');
-
-                    // Also try Frappe API if available
-                    if (typeof frappe !== 'undefined' && frappe.ui && frappe.ui.toolbar && frappe.ui.toolbar.toggle_sidebar) {
-                        try { frappe.ui.toolbar.toggle_sidebar(false); } catch (e) { }
-                    }
-
-                } else {
-                    // OPEN IT
-                    $('body').addClass('ethiobiz-sidebar-open');
-                    $('.desk-sidebar, .layout-side-section, .list-sidebar').addClass('opened').removeClass('collapsed');
-
-                    // Also try Frappe API if available
-                    if (typeof frappe !== 'undefined' && frappe.ui && frappe.ui.toolbar && frappe.ui.toolbar.toggle_sidebar) {
-                        try { frappe.ui.toolbar.toggle_sidebar(true); } catch (e) { }
-                    }
-                }
+                // Also toggle 'opened' on sidebar for compatibility
+                $('.desk-sidebar, .layout-side-section, .list-sidebar').toggleClass('opened');
             });
 
             // Close when clicking overlay (pseudo-element on body)
             $(document).on('click', 'body.ethiobiz-sidebar-open', (e) => {
                 // If clicking outside sidebar (on the overlay which is part of body)
-                if (!$(e.target).closest('.desk-sidebar, .layout-side-section, .list-sidebar, .sidebar-toggle-btn, .toggle-sidebar').length) {
+                if (!$(e.target).closest('.desk-sidebar, .layout-side-section, .list-sidebar, .sidebar-toggle-btn').length) {
                     $('body').removeClass('ethiobiz-sidebar-open');
-                    $('.desk-sidebar, .layout-side-section, .list-sidebar').removeClass('opened').addClass('collapsed');
+                    $('.desk-sidebar, .layout-side-section, .list-sidebar').removeClass('opened');
                 }
             });
         }

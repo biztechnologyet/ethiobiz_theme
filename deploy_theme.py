@@ -144,8 +144,7 @@ def main():
         
         # Build assets
         print("\n[9] Building assets (bench build)...")
-        # Run full build to ensure base assets (login.bundle.css) are generated
-        out, status = run_cmd(client, f"docker exec -u frappe {BACKEND_CONTAINER} bash -c 'cd /home/frappe/frappe-bench && bench build'", timeout=600)
+        out, status = run_cmd(client, f"docker exec -u frappe {BACKEND_CONTAINER} bash -c 'cd /home/frappe/frappe-bench && bench build --app bismillah_ethiobiz'", timeout=180)
         print(out[:1000] if out else "(build in progress)")
         
         # Clear cache
